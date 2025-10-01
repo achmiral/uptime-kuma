@@ -103,46 +103,42 @@ to review the appropriate one for your contribution.
 
   To set up a new notification provider these files need to be modified/created:
 
-  - `server/notification-providers/PROVIDER_NAME.js` is where the heart of the
+    - `server/notification-providers/PROVIDER_NAME.js` is where the heart of the
     notification provider lives.
 
-        - Both `monitorJSON` and `heartbeatJSON` can be `null` for some events. If
+    - Both `monitorJSON` and `heartbeatJSON` can be `null` for some events. If
+    both are `null`, this is a general testing message, but if just `heartbeatJSON` is `null`
+    this is a certificate expiry.
 
-  both are `null`, this is a general testing message, but if just
-  `heartbeatJSON` is `null` this is a certificate expiry.
+    - Please wrap the axios call into a
+      ```js
+      try {
+        let result = await axios.post(...);
+        if (result.status === ...) ...
+      } catch (error) {
+        this.throwGeneralAxiosError(error);
+      }
+      ```
 
-        - Please wrap the axios call into a
+    - `server/notification.js` is where the backend of the notification provider
+        needs to be registered. _If you have an idea how we can skip this step, we
+        would love to hear about it ^^_
 
-  ```js
-  try {
-    let result = await axios.post(...);
-    if (result.status === ...) ...
-  } catch (error) {
-    this.throwGeneralAxiosError(error);
-  }
-  ```
+    - `src/components/NotificationDialog.vue` you need to decide if the provider
+       is a regional or a global one and add it with a name to the respective list
 
-  - `server/notification.js` is where the backend of the notification provider
-    needs to be registered. _If you have an idea how we can skip this step, we
-    would love to hear about it ^^_
-
-  - `src/components/NotificationDialog.vue` you need to decide if the provider
-    is a regional or a global one and add it with a name to the respective list
-
-  - `src/components/notifications/PROVIDER_NAME.vue` is where the frontend of
-    each provider lives. Please make sure that you have:
-
+    - `src/components/notifications/PROVIDER_NAME.vue` is where the frontend of
+        each provider lives. Please make sure that you have:
         - used `HiddenInput` for secret credentials
         - included all the necessary helptexts/placeholder/.. to make sure the
+          notification provider is simple to setup for new users.
+          - include all translations (`{{ $t("Translation key") }}`,
+            [`i18n-t keypath="Translation key">`](https://vue-i18n.intlify.dev/guide/advanced/component.html))
+            in `src/lang/en.json` to enable our translators to translate this
 
-  notification provider is simple to setup for new users. - include all
-  translations (`{{ $t("Translation key") }}`,
-  [`i18n-t keypath="Translation key">`](https://vue-i18n.intlify.dev/guide/advanced/component.html))
-  in `src/lang/en.json` to enable our translators to translate this
-
-  - `src/components/notifications/index.js` is where the frontend of the
-    provider needs to be registered. _If you have an idea how we can skip this
-    step, we would love to hear about it ^^_
+    - `src/components/notifications/index.js` is where the frontend of the
+      provider needs to be registered. _If you have an idea how we can skip this
+      step, we would love to hear about it ^^_
 
   Offering notifications is close to the core of what we are as an uptime
   monitor. Therefore, making sure that they work is also really important.
